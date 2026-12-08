@@ -7,3 +7,7 @@ naegisq-data/
 naegisq
 naegisq.exe
 *.exe
+demo-run/
+demo-run-tampered/
+demo-data/
+receipt.json

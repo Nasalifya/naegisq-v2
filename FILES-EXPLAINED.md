@@ -24,3 +24,11 @@
 - static/index.html, app.js, style.css: the page. The script uses textContent, never innerHTML, so text in a transaction can never run as code.
 - THREAT-MODEL.md: who might attack, what stops them, and which test proves it. Also lists honestly what is not built.
 - DEMO-SCRIPT.md: what to say and type in a 3-minute video.
+
+## Stage 5
+- ledger.go: the money rules. Amounts are whole ngwee (integers, never decimals, so no rounding errors). Only the "bank" treasury can issue deposits, nobody can pay the treasury or themselves, and a payment bigger than the balance is refused. Replaying the log from the start always gives the same balances.
+- log.go (in store): Accept() now checks the money rules inside the same database transaction that stores the payment, so two payments racing to spend the same money cannot both win. verify replays the whole ledger too.
+- bank.go (in web): read-only endpoints for the app: /api/accounts, /api/activity and /api/tx. They never hold a key.
+- static/index.html, style.css, app.js: the banking-style app (Home, Activity, Security, and a Security proof for each transaction). The page never builds HTML from data; it only sets text.
+- scripts/demo.sh: one command that builds a throwaway demo, shows the rules refusing bad payments, seals and verifies the log, then tampers with a copy and shows verify catching it.
+- docs/screenshots and docs/evidence: pictures of the running app, and the saved text output of the tests and the demo. docs/PRESENTING.md lists the real terminal and code screenshots to add.

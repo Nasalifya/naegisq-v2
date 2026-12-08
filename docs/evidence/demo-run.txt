@@ -1,0 +1,67 @@
+
+== 1. Who built this
+NAegisQ by Nasalifya Simbeye (https://github.com/nasalifya/naegisq)
+BSc Computer Science final-year project, ZCAS University, 2025; rebuilt 2026
+Contact: nasalifya@outlook.com
+
+== 2. Create a fresh database signed with the author's quantum-safe key
+NAegisQ by Nasalifya Simbeye (https://github.com/nasalifya/naegisq)
+Database:              naegisq-data/naegisq.db
+Author key (encrypted): naegisq-data/keys/author.key
+Authorship fingerprint: 8f613419f451a28aeed7fda0
+
+== 3. Create the treasury and four customers, plus 15 signed payments over 9 days
+Created demo users bank, nasa, lifya, mwila, chanda and 15 payments. Passphrase: the one you just chose.
+Next: naegisq checkpoint   then   naegisq serve
+
+== 4. Balances (money is conserved: only the treasury can create it)
+chanda       ZMW 1,290.00
+lifya        ZMW 5,594.99
+mwila        ZMW 2,155.50
+nasa         ZMW 10,409.51
+
+== 5. Rules in action: overspending and paying the treasury are refused
+error: refused: insufficient funds: balance 10,409.51, payment 5,000,000.00
+error: ledger rule violated: nobody can pay the treasury account
+
+== 6. Seal the log with a signed checkpoint, then add one more payment
+Checkpoint signed.
+  size: 15
+  root: 239d36e601acd1719ed945797103797984ca5d02b2aeb4429a03a82ad4cae2ac
+  time: 2026-12-08T12:08:21Z
+Publish the size and root somewhere you cannot silently edit (a GitHub release, a LinkedIn post).
+Anything removed or changed before this point can then be proven.
+Accepted and stored transaction f344eadccd6ebacdcf09706a54f64a57
+
+== 7. Verify everything: signatures, log, checkpoint, ledger
+Author:      Nasalifya Simbeye
+Project:     NAegisQ
+Origin:      BSc Computer Science final-year project, ZCAS University, 2025; rebuilt 2026
+Created:     2026-12-08T12:08:16Z
+Fingerprint: 8f613419f451a28aeed7fda0
+Log entries: 16   Transactions checked: 16   Checkpoints checked: 1
+OK: authorship record, transaction signatures, the log and every checkpoint are valid.
+
+== 8. Portable receipt that anyone can check offline
+Receipt is valid.
+  transaction: bank -> mwila  "{\"kind\":\"deposit\",\"amount_minor\":180000,\"currency\":\"ZMW\",\"reference\":\"Opening deposit\"}"
+  log entry 2 of 15, checkpoint signed 2026-12-08T12:08:21Z
+  signed by author key fingerprint: 8f613419f451a28aeed7fda0
+IMPORTANT: compare that fingerprint with the one the author published. A match proves who signed it.
+
+== 9. Tamper test: change one amount inside a copy of the database
+Edited one payment's amount directly in the database file.
+Author:      Nasalifya Simbeye
+Project:     NAegisQ
+Origin:      BSc Computer Science final-year project, ZCAS University, 2025; rebuilt 2026
+Created:     2026-12-08T12:08:16Z
+Fingerprint: 8f613419f451a28aeed7fda0
+Log entries: 16   Transactions checked: 16   Checkpoints checked: 1
+PROBLEM: transaction 7959954a39aec4d9c730e29bda6af18b (log entry 2): invalid signature; content no longer matches its log entry
+error: verification FAILED
+(verify exit code: 1 - non-zero means tampering was caught)
+
+== Done. See it in a browser:
+  healthy:  cd demo-run && ./naegisq serve --addr 127.0.0.1:8080
+  tampered: cd demo-run-tampered && ./naegisq serve --addr 127.0.0.1:8081
+  passphrase for both: demo only passphrase

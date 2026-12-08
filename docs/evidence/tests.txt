@@ -1,0 +1,13 @@
+# go test -race -count=1 ./...   (go1.24.7, 2026-12-08)
+ok  	github.com/nasalifya/naegisq/bench	1.011s [no tests to run]
+?   	github.com/nasalifya/naegisq/cmd/naegisq	[no test files]
+ok  	github.com/nasalifya/naegisq/internal/hybrid	1.062s
+ok  	github.com/nasalifya/naegisq/internal/identity	1.025s
+ok  	github.com/nasalifya/naegisq/internal/keystore	1.124s
+ok  	github.com/nasalifya/naegisq/internal/ledger	1.010s
+ok  	github.com/nasalifya/naegisq/internal/merkle	1.201s
+ok  	github.com/nasalifya/naegisq/internal/provenance	1.009s
+ok  	github.com/nasalifya/naegisq/internal/store	11.193s
+ok  	github.com/nasalifya/naegisq/internal/suite	1.013s
+ok  	github.com/nasalifya/naegisq/internal/tx	1.057s
+ok  	github.com/nasalifya/naegisq/internal/web	10.872s

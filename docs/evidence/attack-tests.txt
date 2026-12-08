@@ -1,0 +1,33 @@
+$ go test -race -v -run "Tamper|Replay|Downgrade|Overspend|Treasury|Racing|Malformed|Receipt|Ledger" ./internal/...
+PASS: TestTamperingIsDetected (0.02s)
+ok  	github.com/nasalifya/naegisq/internal/hybrid	1.031s
+PASS: TestMalformedPublicKeyDoesNotVerifyOrPanic (0.00s)
+ok  	github.com/nasalifya/naegisq/internal/identity	1.012s
+PASS: TestTamperingIsDetected (0.05s)
+ok  	github.com/nasalifya/naegisq/internal/keystore	1.065s
+PASS: TestMalformedPaymentsAreRefusedNotTreatedAsNotes (0.00s)
+PASS: TestReplayIsLenientAndReportsProblems (0.00s)
+ok  	github.com/nasalifya/naegisq/internal/ledger	1.012s
+ok  	github.com/nasalifya/naegisq/internal/merkle	1.018s [no tests to run]
+ok  	github.com/nasalifya/naegisq/internal/provenance	1.010s [no tests to run]
+PASS: TestOverspendingIsRefusedAndStoresNothing (8.08s)
+PASS: TestNobodyButTheTreasuryCanCreateMoney (0.05s)
+PASS: TestMalformedPaymentJSONIsRefusedNotStoredAsANote (0.07s)
+PASS: TestRacingPaymentsCannotOverspend (0.09s)
+PASS: TestVerifyFlagsALedgerViolationInsertedBehindTheScenes (0.08s)
+PASS: TestAcceptRefusesOnAnAlreadyInconsistentLedger (0.07s)
+PASS: TestReceiptRoundTrip (0.11s)
+PASS: TestAlteredReceiptsAreRejected (0.09s)
+PASS: TestAThiefsResignedReceiptShowsADifferentFingerprint (0.06s)
+PASS: TestReplayIsRejectedAndSurvivesRestart (0.05s)
+PASS: TestTamperingWithStoredTransactionsIsFound (0.08s)
+ok  	github.com/nasalifya/naegisq/internal/store	9.837s
+ok  	github.com/nasalifya/naegisq/internal/suite	1.011s [no tests to run]
+PASS: TestReplayIsRejected (0.00s)
+PASS: TestStaleAndFutureTimestampsAreRejected (0.01s)
+ok  	github.com/nasalifya/naegisq/internal/tx	1.023s
+PASS: TestTamperedTransactionShowsAnInvalidSignatureInTheDetail (8.30s)
+PASS: TestStatusShowsTamperingWhenTheDatabaseIsAltered (0.08s)
+PASS: TestReceiptRoundTripThroughTheAPI (0.08s)
+PASS: TestReceiptForUnknownIDAndGarbageBodies (0.12s)
+ok  	github.com/nasalifya/naegisq/internal/web	9.603s

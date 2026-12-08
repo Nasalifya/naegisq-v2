@@ -392,7 +392,7 @@ function openSend(me) {
   const sheet = document.getElementById("sheet");
   const others = state.accounts.filter((a) => a.id !== me.id);
   const to = others.length ? others[0].id : "lifya";
-  const cmd = 'naegisq pay --from ' + me.id + ' --to ' + to + ' --amount 250.00 --ref "Groceries"';
+  const cmd = 'naegisq pay \\\n  --from ' + me.id + ' \\\n  --to ' + to + ' \\\n  --amount 250.00 \\\n  --ref "Groceries"';
   const copy = h("button", { type: "button" }, "Copy");
   copy.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(cmd); copy.textContent = "Copied"; } catch (_) { copy.textContent = "Select and copy"; }

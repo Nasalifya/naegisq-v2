@@ -1,0 +1,11 @@
+# go test -bench=. -run=^$ ./bench   (sandbox VM, your machine will differ)
+cpu: Intel(R) Xeon(R) Processor
+BenchmarkIdentityGenerate-2                	     200	    203067 ns/op
+BenchmarkSign-2                            	     200	    224159 ns/op
+BenchmarkVerify-2                          	     200	     87563 ns/op
+BenchmarkSealOpen-2                        	     200	    244589 ns/op
+BenchmarkMerkleRoot10kLeaves-2             	     200	   1470176 ns/op
+BenchmarkMerkleInclusionProof10kLeaves-2   	     200	   1493859 ns/op
+BenchmarkMerkleVerifyInclusion-2           	     200	      1914 ns/op
+PASS
+ok  	github.com/nasalifya/naegisq/bench	0.772s

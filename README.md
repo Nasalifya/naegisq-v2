@@ -99,6 +99,21 @@ rebinding, sends a strict Content-Security-Policy, and writes data with `textCon
 See [THREAT-MODEL.md](THREAT-MODEL.md) for what is and is not defended, with the test behind each claim,
 and [DEMO-SCRIPT.md](DEMO-SCRIPT.md) for a 3-minute demo.
 
+## Screenshots
+
+Captured from the running app on the demo data (`scripts/demo.sh`). Saved text output of the tests and the demo is in
+[docs/evidence](docs/evidence). See [docs/PRESENTING.md](docs/PRESENTING.md) for how to present it.
+
+| Home | Transaction proof | Security |
+|---|---|---|
+| ![Home](docs/screenshots/01-mobile-home.png) | ![Proof](docs/screenshots/03-mobile-transaction-proof.png) | ![Security](docs/screenshots/04-mobile-security.png) |
+
+| Healthy log | Tampering caught |
+|---|---|
+| ![Desktop home](docs/screenshots/06-desktop-home.png) | ![Tampering](docs/screenshots/11-desktop-TAMPERING-detected.png) |
+
+
+
 ## Try it (stage 1 demo)
 ```
 go test ./...

@@ -203,7 +203,7 @@ dialog::backdrop { background: rgba(6, 35, 29, 0.55); }
 dialog h2 { font-size: 1.25rem; margin-bottom: 0.4rem; }
 dialog p { margin-bottom: 0.7rem; }
 .cmd { display: flex; gap: 0.5rem; align-items: flex-start; background: var(--m-950); color: #e8f3ef; border-radius: 12px; padding: 0.75rem; margin-bottom: 0.7rem; }
-.cmd code { flex: 1; overflow-wrap: anywhere; font-size: 0.85rem; }
+.cmd code { flex: 1; white-space: pre-wrap; overflow-wrap: break-word; font-size: 0.85rem; }
 .cmd button { flex: none; border: 1px solid rgba(255,255,255,0.3); background: transparent; color: #fff; border-radius: 8px; padding: 0.3rem 0.6rem; cursor: pointer; font-size: 0.85rem; }
 .footer-note { margin-top: 1.5rem; text-align: center; color: var(--muted); font-size: 0.82rem; }
 

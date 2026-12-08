@@ -7,6 +7,10 @@
 - Passphrases are typed hidden, but still: never show `naegisq-data/keys/` contents on screen.
 - Do one practice run. Delete the practice `naegisq-data` folder before the real take.
 
+> **Shortcut:** `bash scripts/demo.sh ./naegisq` builds the whole demo (users, payments, rules, checkpoint,
+> receipt and a tampered copy) in one go. Use it for a practice run or to prepare the two dashboards
+> (healthy on :8080, tampered on :8081). See `docs/PRESENTING.md`.
+
 ## Scene 1: the problem (0:00 to 0:25) on camera or title slide
 > "Today's encryption can be recorded now and broken later by a quantum computer. Banks keep data for decades,
 > so that matters now. I built NAegisQ as my final-year project at ZCAS in 2025, before post-quantum was
