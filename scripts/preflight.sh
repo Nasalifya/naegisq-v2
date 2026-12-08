@@ -18,5 +18,6 @@ command -v gh >/dev/null && gh auth status >/dev/null 2>&1 && ok "GitHub login (
 if command -v powershell.exe >/dev/null; then ok "powershell.exe reachable (real window screenshots possible)"; else meh "powershell.exe not reachable: screenshots must be taken by hand (Win+Shift+S)"; fi
 EDGE=""; for c in "/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe" "/mnt/c/Program Files/Microsoft/Edge/Application/msedge.exe" "/mnt/c/Program Files/Google/Chrome/Application/chrome.exe"; do [ -x "$c" ] && EDGE=$c && break; done
 [ -n "$EDGE" ] && ok "browser for app screenshots: $(basename "$EDGE")" || meh "no Edge or Chrome found under /mnt/c"
+powershell.exe -NoProfile -Command "if (Get-Command ffmpeg.exe -ErrorAction SilentlyContinue) {exit 0} else {exit 1}" >/dev/null 2>&1 && ok "ffmpeg on Windows (video recording possible)" || meh "ffmpeg missing: for scripts/record.sh run in PowerShell  winget install Gyan.FFmpeg"
 command -v code >/dev/null && ok "VS Code command (code) available" || meh "'code' not found: open VS Code once from WSL with  code .  to install its helper"
 [ "$BAD" = 0 ] && echo "Ready." || { echo "Fix the [FIX] lines, then run this again."; exit 1; }

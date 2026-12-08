@@ -521,8 +521,9 @@ func cmdCheckReceipt(file string) error {
 	if err != nil {
 		return fmt.Errorf("RECEIPT INVALID: %w", err)
 	}
-	fmt.Printf("Receipt is valid.\n  transaction: %s -> %s  %q\n  log entry %d of %d, checkpoint signed %s\n",
-		rc.Tx.Tx.Sender, rc.Tx.Tx.Recipient, rc.Tx.Tx.Payload, rc.Index, rc.TreeSize, time.Unix(rc.CheckpointTime, 0).UTC().Format(time.RFC3339))
+	what := receiptSummary(rc.Tx.Tx.Payload)
+	fmt.Printf("Receipt is valid.\n  transaction: %s -> %s  %s\n  log entry %d of %d, checkpoint signed %s\n",
+		rc.Tx.Tx.Sender, rc.Tx.Tx.Recipient, what, rc.Index, rc.TreeSize, time.Unix(rc.CheckpointTime, 0).UTC().Format(time.RFC3339))
 	fmt.Printf("  signed by author key fingerprint: %s\n", fp)
 	fmt.Println("IMPORTANT: compare that fingerprint with the one the author published. A match proves who signed it.")
 	return nil
@@ -585,4 +586,18 @@ func cmdServe(dir, addr string) error {
 	fmt.Println(provenance.Banner())
 	fmt.Println("Dashboard: http://" + addr + "   (read-only, this computer only; press Ctrl+C to stop)")
 	return srv.ListenAndServe()
+}
+
+// receiptSummary turns a payment payload into a readable line such as
+// `ZMW 1,800.00 "Opening deposit"`. Anything it cannot read is shown as-is.
+func receiptSummary(payload string) string {
+	var p struct {
+		Amount    int64  `json:"amount_minor"`
+		Currency  string `json:"currency"`
+		Reference string `json:"reference"`
+	}
+	if json.Unmarshal([]byte(payload), &p) != nil || p.Currency == "" {
+		return payload
+	}
+	return fmt.Sprintf("%s %s %q", p.Currency, ledger.FormatMinor(p.Amount), p.Reference)
 }

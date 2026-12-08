@@ -3,7 +3,8 @@
 **Before recording**
 - Use a fresh folder: `mkdir ~/demo && cd ~/demo`, and copy `~/NAegisQ/naegisq` into it.
 - Big terminal font (at least 18 pt), dark theme, window about 100 columns wide.
-- Windows: record with Win+G (Game Bar) or OBS. Record the terminal and browser together.
+- Easiest: let a script record it. One time, in PowerShell: `winget install Gyan.FFmpeg`. Then in Ubuntu: `bash scripts/record.sh`. It puts the terminal on the left and the banking app on the right, plays the whole demo by itself in about 2 minutes, and saves an MP4 in your Videos folder. Add your voice afterwards in Clipchamp, or use `NQ_SPEED=1.5` for slower pauses.
+- By hand: Win+G (Game Bar) or OBS, with the terminal and browser side by side.
 - Passphrases are typed hidden, but still: never show `naegisq-data/keys/` contents on screen.
 - Do one practice run. Delete the practice `naegisq-data` folder before the real take.
 
