@@ -34,9 +34,9 @@ sleep 5
 
 here=$(pwd)
 if command -v wt.exe >/dev/null; then
-  wt.exe -w new --suppressApplicationTitle wsl.exe -d "${WSL_DISTRO_NAME:-Ubuntu}" --cd "$here" bash -lc "sleep 1; bash scripts/showreel.sh ./naegisq; touch /tmp/nq-reel-done; sleep 1" >/dev/null 2>&1 &
+  wt.exe -w new --suppressApplicationTitle wsl.exe -d "${WSL_DISTRO_NAME:-Ubuntu}" --cd "$here" bash scripts/reel-launch.sh >/dev/null 2>&1 &
 else
-  cmd.exe /c start "" wsl.exe -d "${WSL_DISTRO_NAME:-Ubuntu}" --cd "$here" bash -lc "bash scripts/showreel.sh ./naegisq; touch /tmp/nq-reel-done" >/dev/null 2>&1 &
+  cmd.exe /c start "" wsl.exe -d "${WSL_DISTRO_NAME:-Ubuntu}" --cd "$here" bash scripts/reel-launch.sh >/dev/null 2>&1 &
 fi
 rm -f /tmp/nq-reel-done
 sleep 2
