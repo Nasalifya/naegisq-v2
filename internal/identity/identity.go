@@ -106,3 +106,50 @@ func (p Public) Fingerprint() string {
 	h.Write(p.X25519Pub)
 	return hex.EncodeToString(h.Sum(nil)[:12])
 }
+
+// MarshalSecret serialises the PRIVATE keys. Only the keystore package should
+// call this, and only to encrypt the result before it touches the disk.
+func (i *Identity) MarshalSecret() []byte {
+	var out []byte
+	for _, f := range [][]byte{i.sigPriv.Bytes(), i.kemPriv.Bytes(), i.xPriv.Bytes()} {
+		out = append(out, byte(len(f)>>24), byte(len(f)>>16), byte(len(f)>>8), byte(len(f)))
+		out = append(out, f...)
+	}
+	return out
+}
+
+// FromSecret rebuilds an identity from MarshalSecret output.
+func FromSecret(id string, b []byte) (*Identity, error) {
+	var parts [3][]byte
+	for n := range parts {
+		if len(b) < 4 {
+			return nil, errors.New("secret key data is truncated")
+		}
+		l := int(b[0])<<24 | int(b[1])<<16 | int(b[2])<<8 | int(b[3])
+		b = b[4:]
+		if l < 0 || l > len(b) {
+			return nil, errors.New("secret key data is corrupt")
+		}
+		parts[n], b = b[:l], b[l:]
+	}
+	if len(b) != 0 {
+		return nil, errors.New("secret key data has trailing bytes")
+	}
+	sigPriv := new(mldsa65.PrivateKey)
+	if err := sigPriv.UnmarshalBinary(parts[0]); err != nil {
+		return nil, fmt.Errorf("ML-DSA key: %w", err)
+	}
+	sigPub, ok := sigPriv.Public().(*mldsa65.PublicKey)
+	if !ok {
+		return nil, errors.New("ML-DSA public key could not be derived")
+	}
+	kemPriv, err := mlkem.NewDecapsulationKey768(parts[1])
+	if err != nil {
+		return nil, fmt.Errorf("ML-KEM key: %w", err)
+	}
+	xPriv, err := ecdh.X25519().NewPrivateKey(parts[2])
+	if err != nil {
+		return nil, fmt.Errorf("X25519 key: %w", err)
+	}
+	return &Identity{ID: id, sigPub: sigPub, sigPriv: sigPriv, kemPriv: kemPriv, xPriv: xPriv}, nil
+}

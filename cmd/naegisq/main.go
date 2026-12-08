@@ -40,12 +40,21 @@ func main() {
 			os.Exit(1)
 		}
 	default:
-		usage()
-		os.Exit(2)
+		handled, err := runStage2(os.Args[1], os.Args[2:])
+		if !handled {
+			usage()
+			os.Exit(2)
+		}
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "error:", err)
+			os.Exit(1)
+		}
 	}
 }
 
-func usage() { fmt.Fprintln(os.Stderr, "usage: naegisq suites | demo | about") }
+func usage() {
+	fmt.Fprintln(os.Stderr, "usage: naegisq suites | demo | about | init | user-add <id> | pay | list | verify")
+}
 
 func step(n int, s string) { fmt.Printf("\n[%d] %s\n", n, s) }
 

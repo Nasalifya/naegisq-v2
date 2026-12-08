@@ -1,2 +1,9 @@
+# Never commit keys or databases
+naegisq-data/
+*.key
+*.db
+*.db-journal
+# build output
+naegisq
+naegisq.exe
 *.exe
-*.sandbox.*

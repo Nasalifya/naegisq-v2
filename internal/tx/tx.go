@@ -130,6 +130,22 @@ func (s Signed) LeafHash() ([32]byte, error) {
 	return out, nil
 }
 
+// CheckSignature verifies only the sender and the signature, with no clock or
+// replay checks. The store uses it to re-check old records for tampering.
+func CheckSignature(pub identity.Public, s *Signed) error {
+	if s == nil || s.Tx.Sender != pub.ID {
+		return ErrSenderMismatch
+	}
+	msg, err := s.Tx.CanonicalBytes()
+	if err != nil {
+		return err
+	}
+	if !pub.Verify(msg, sigContext, s.Signature) {
+		return ErrBadSignature
+	}
+	return nil
+}
+
 // Policy sets how strict timestamp checking is.
 type Policy struct {
 	MaxAge       time.Duration // how old a transaction may be

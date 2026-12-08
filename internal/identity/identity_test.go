@@ -75,3 +75,28 @@ func TestFingerprintDiffersBetweenIdentities(t *testing.T) {
 		t.Fatal("fingerprint is not stable")
 	}
 }
+
+func TestSecretRoundTrip(t *testing.T) {
+	a, _ := New("alice")
+	b, err := FromSecret("alice", a.MarshalSecret())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a.Public().Fingerprint() != b.Public().Fingerprint() {
+		t.Fatal("public keys changed after a secret round trip")
+	}
+	sig, _ := b.Sign([]byte("m"), []byte("c"))
+	if !a.Public().Verify([]byte("m"), []byte("c"), sig) {
+		t.Fatal("restored key signs differently")
+	}
+}
+
+func TestFromSecretRejectsGarbage(t *testing.T) {
+	a, _ := New("alice")
+	good := a.MarshalSecret()
+	for name, in := range map[string][]byte{"empty": nil, "short": good[:10], "truncated": good[:len(good)-1], "trailing": append(append([]byte{}, good...), 0)} {
+		if _, err := FromSecret("alice", in); err == nil {
+			t.Errorf("%s: garbage was accepted", name)
+		}
+	}
+}
