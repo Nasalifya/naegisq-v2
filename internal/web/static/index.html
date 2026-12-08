@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAegisQ log</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>NAegisQ</h1>
+  <p id="byline" class="muted">Loading…</p>
+</header>
+
+<main>
+  <section id="banner" class="banner pending" role="status" aria-live="polite">
+    <p id="banner-title" class="banner-title">Checking the log…</p>
+    <p id="banner-detail" class="banner-detail"></p>
+    <button id="recheck" type="button">Check again</button>
+  </section>
+
+  <ul id="problems" class="problems" hidden></ul>
+
+  <div class="cols">
+    <section aria-labelledby="h-author">
+      <h2 id="h-author">Who made this database</h2>
+      <dl id="author" class="facts"></dl>
+      <label for="published" class="field-label">Fingerprint published on GitHub</label>
+      <input id="published" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="paste it here to compare">
+      <p id="fp-result" class="fp-result" role="status"></p>
+    </section>
+
+    <section aria-labelledby="h-cp">
+      <h2 id="h-cp">Signed checkpoints</h2>
+      <p class="muted small">Each one is the author's signature over the log's size and root at that moment. Publish them where you cannot quietly edit them.</p>
+      <div id="checkpoints"></div>
+    </section>
+  </div>
+
+  <section aria-labelledby="h-tx">
+    <h2 id="h-tx">Transactions</h2>
+    <div class="table-wrap">
+      <table id="tx-table">
+        <thead><tr><th scope="col">#</th><th scope="col">Time (UTC)</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Note</th><th scope="col">Proof</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p id="tx-empty" class="muted" hidden>No transactions yet. Add one with <code>naegisq pay</code>.</p>
+  </section>
+
+  <section aria-labelledby="h-receipt">
+    <h2 id="h-receipt">Check a receipt</h2>
+    <p class="muted small">A receipt proves one transaction is in the signed log. This check needs no database and no secrets.</p>
+    <input id="receipt-file" type="file" accept="application/json,.json">
+    <div id="receipt-result" class="receipt-result" role="status"></div>
+  </section>
+</main>
+
+<footer class="foot muted small">
+  Research prototype. Not audited. This page only reads; it never holds a key.
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

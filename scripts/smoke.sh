@@ -26,4 +26,9 @@ ID=$("$NQ" list | sed -n 2p | sed 's/.*id=//')
 "$NQ" check-receipt r.json >/dev/null
 sed -i 's/pay 2/pay 9/' r.json
 if "$NQ" check-receipt r.json >/dev/null 2>&1; then echo "FAIL: altered receipt accepted"; exit 1; fi
+# dashboard: reachable on loopback, refuses a foreign Host header
+"$NQ" serve --addr 127.0.0.1:18099 >/dev/null 2>&1 &
+SP=$!; trap 'kill $SP 2>/dev/null; rm -rf "$D"' EXIT; sleep 1
+[ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18099/api/status)" = 200 ] || { echo "FAIL: dashboard"; exit 1; }
+[ "$(curl -s -o /dev/null -w '%{http_code}' -H 'Host: evil.example' http://127.0.0.1:18099/api/status)" = 403 ] || { echo "FAIL: host check"; exit 1; }
 echo "smoke test passed"

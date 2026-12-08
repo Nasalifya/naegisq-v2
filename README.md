@@ -1,4 +1,4 @@
-# NAegisQ v2 (stages 1-3: crypto core, key vault, database, tamper-evident log)
+# NAegisQ v2 (crypto core, key vault, database, tamper-evident log, dashboard)
 
 By **Nasalifya Simbeye** (BSc Computer Science, ZCAS University). MIT licence.
 
@@ -75,6 +75,18 @@ A receipt carries a ~log2(n)-hash proof: 20 hashes (640 bytes) for a million tra
 silently edit (a GitHub release, a post). Records added after the last published checkpoint can still be
 removed without trace until the next one. Run `checkpoint` after each batch of transactions.
 
+## Stage 4: local dashboard
+```
+./naegisq serve        # http://127.0.0.1:8080
+```
+A single embedded page shows the **Log verified** / **Tampering detected** result, the signed author record
+(with a box to compare the fingerprint you published), checkpoints, transactions, and a receipt checker.
+It is **read-only and holds no keys**, listens on loopback only, checks the Host header against DNS
+rebinding, sends a strict Content-Security-Policy, and writes data with `textContent` only.
+
+See [THREAT-MODEL.md](THREAT-MODEL.md) for what is and is not defended, with the test behind each claim,
+and [DEMO-SCRIPT.md](DEMO-SCRIPT.md) for a 3-minute demo.
+
 ## Try it (stage 1 demo)
 ```
 go test ./...
@@ -106,6 +118,8 @@ the main engineering lesson of the migration.
 - `internal/tx` signed transactions, verification, replay protection
 - `internal/keystore` passphrase-encrypted private keys on disk
 - `internal/store` SQLite database, signed authorship record, Merkle log, checkpoints, receipts, tamper check
+- `internal/web` the read-only dashboard (embedded static page and JSON API)
+- `THREAT-MODEL.md`, `DEMO-SCRIPT.md`
 - `internal/merkle` RFC 6962 Merkle tree with inclusion and consistency proofs
 - `scripts/smoke.sh` end-to-end check of the built program
 - `internal/provenance` the author details compiled into the program
@@ -115,8 +129,9 @@ the main engineering lesson of the migration.
 ## Roadmap
 2. (done) Encrypted key storage on disk, SQLite store, signed authorship record
 3. (done) Merkle-tree audit log, signed checkpoints, receipts, `verify`
-4. Small web UI, single binary
-5. Threat model, CI, demo video
+4. (done) Local read-only dashboard in the same binary
+5. (done) Threat model, CI. Demo video: recording is up to the author
+6. Wire hybrid encryption into stored records; Argon2id; automatic checkpoint publishing
 
 ## Honest limits
 Tested by me. No third-party audit. The log is single-writer SQLite, not a distributed system. PBKDF2 (not Argon2id) protects the keys at rest. Libraries: Go

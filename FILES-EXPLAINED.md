@@ -18,3 +18,9 @@
 - log.go (in store): adds each transaction to the tree as it is accepted; signs checkpoints (size + root) with your author key; builds receipts; and verify re-checks everything.
 - Why the size is signed with the root: a root hash alone does not fix how many records the tree has, so the signature covers both.
 - scripts/smoke.sh: runs the whole program end to end, including a tampered receipt that must be rejected.
+
+## Stage 4
+- web.go: a tiny web server. It only READS the database and never holds a key. It refuses any request whose Host is not this computer (stops a website from talking to it through your browser), sets a strict Content-Security-Policy, and caps uploads at 1 MiB.
+- static/index.html, app.js, style.css: the page. The script uses textContent, never innerHTML, so text in a transaction can never run as code.
+- THREAT-MODEL.md: who might attack, what stops them, and which test proves it. Also lists honestly what is not built.
+- DEMO-SCRIPT.md: what to say and type in a 3-minute video.
