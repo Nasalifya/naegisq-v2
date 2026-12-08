@@ -1,4 +1,4 @@
-# NAegisQ demo video: script (about 3 minutes)
+# NAegisQ demo video: script (3 to 3.5 minutes)
 
 **Before recording**
 - Use a fresh folder: `mkdir ~/demo && cd ~/demo`, and copy `~/NAegisQ/naegisq` into it.
@@ -51,48 +51,60 @@ Narrate while it runs:
 
 Point out: the signature is 3,309 bytes against 64 for classical. "Post-quantum costs size, not speed."
 
-## Scene 3: my proof of authorship (1:00 to 1:40) terminal, then browser
+## Scene 3: my proof of authorship (1:00 to 1:30) terminal, then browser
+Use your REAL database (the `naegisq-data` folder), not the demo folders:
 ```
-./naegisq init
-./naegisq user-add nasa
-./naegisq user-add lifya
-./naegisq pay --from nasa --to lifya --note "Transfer 5000 ZMW"
-./naegisq pay --from lifya --to nasa --note "Refund 120 ZMW"
-./naegisq checkpoint
-./naegisq serve
-```
-Open `http://127.0.0.1:8080`. Show the green **Log verified** banner. Paste the fingerprint from GitHub into the
-box: **Match**.
-> "The database carries a signed record of who made it. The fingerprint is published on my GitHub."
-
-## Scene 4: the attack (1:40 to 2:25) second terminal, then browser
-Press Ctrl+C on the server first, then run the edit, then start it again. Use any SQLite tool, or this:
-```
-python3 - <<'PY'
-import sqlite3
-c = sqlite3.connect("naegisq-data/naegisq.db")
-c.execute("UPDATE transactions SET payload='Transfer 999999 ZMW' WHERE payload LIKE 'Transfer 5000%'")
-c.commit()
-PY
 ./naegisq verify
 ./naegisq serve
 ```
-Show the red **Tampering detected** banner and the listed problem.
-> "Someone edits the database directly. They cannot re-sign it without the key, so the signature breaks."
+Open `http://127.0.0.1:8080` and go to **Security**. Paste the fingerprint from your GitHub README into the box:
+**Match**.
+> "The database carries a signed record of who made it. The fingerprint is published on my GitHub, so anyone
+> can check a copy against it. A thief can re-sign a copy with their own key, but then the fingerprint changes."
 
-## Scene 5: the receipt (2:25 to 2:50) browser
-Restore the original (or use a second clean folder), click **Receipt** on one row, then upload it under
-**Check a receipt**.
+Stop this server (Ctrl+C) before the next scene.
+
+## Scene 4: the app and the rules (1:30 to 2:10) terminal, then browser
+Use the demo folder built by `bash scripts/demo.sh ./naegisq`:
+```
+cd demo-run
+../naegisq balances
+../naegisq pay --from nasa --to lifya --amount 5000000 --ref "Too much"
+../naegisq pay --from nasa --to bank --amount 1 --ref "Nope"
+../naegisq serve --addr 127.0.0.1:8080
+```
+Both payments are refused: overspending, and paying the treasury. In the browser open
+`http://127.0.0.1:8080/?as=nasa`: show the balance, open **Activity**, tap one payment and show its **Security proof**
+(signature valid, log entry, sealed by a checkpoint). Point out the clock icon on the newest payment: pending until the
+next checkpoint.
+> "Money is whole ngwee, only the treasury can create it, and the log refuses anything that would overdraw an account.
+> Every payment carries its own post-quantum signature, and the page only reads: it never holds a key."
+
+## Scene 5: the attack (2:10 to 2:50) second server, browser
+`demo.sh` already made a copy with one amount edited directly in the database file. Start it on another port:
+```
+cd ../demo-run-tampered
+../naegisq verify
+../naegisq serve --addr 127.0.0.1:8081
+```
+`verify` prints `PROBLEM ... invalid signature` and `verification FAILED`. Open `http://127.0.0.1:8081/?as=nasa#/security`:
+the red **Tampering detected** banner, then the changed transaction: **Signature does NOT match**.
+> "Someone edits the database directly. They cannot re-sign it without the key, so the signature breaks, and so does
+> the log."
+
+## Scene 6: the receipt (2:50 to 3:10) browser
+On the healthy server, open a transaction and choose **Download receipt**, then upload it under **Security, Check a
+receipt**.
 > "A receipt proves one transaction is in the signed log. Anyone can check it offline, without my database."
 Upload an edited copy to show **NOT valid**.
 
-## Scene 6: honest close (2:50 to 3:15)
+## Scene 7: honest close (3:10 to 3:35)
 > "This is a research prototype and has not been audited. It has no network layer yet, and records added after
 > my last published checkpoint could be removed unnoticed, so checkpoints must be published. The code, the tests
 > and the threat model are on my GitHub: Nasalifya, naegisq-v2."
 
 ## 60-second cut for the LinkedIn feed
-Scenes 3 and 4 only, with a caption: "I signed my own database with a post-quantum key. Then I tried to tamper
+Scenes 3 and 5 only, with a caption: "I signed my own database with a post-quantum key. Then I tried to tamper
 with it. Here is what happened." Add the GitHub link in the first comment, not in the post.
 
 ## Questions to be ready for (and honest answers)

@@ -1,24 +1,36 @@
-# NAegisQ v2 (crypto core, key vault, database, tamper-evident log, dashboard)
+# NAegisQ v2: post-quantum banking security in one Go program
 
-> Original 2025 final-year version (as graded): [github.com/Nasalifya/naegisq](https://github.com/Nasalifya/naegisq). This repository is the lighter 2026 rebuild.
+[![CI](https://github.com/Nasalifya/naegisq-v2/actions/workflows/ci.yml/badge.svg)](https://github.com/Nasalifya/naegisq-v2/actions)
+
+> Original 2025 final-year version, as graded: [github.com/Nasalifya/naegisq](https://github.com/Nasalifya/naegisq). This repository is the lighter 2026 rebuild.
 
 By **Nasalifya Simbeye** (BSc Computer Science, ZCAS University). MIT licence.
 
-A lighter rebuild of my final-year project, **NAegisQ**, a post-quantum security
-framework for banking transactions. The original was presented and graded at ZCAS
-University in 2025. This version keeps the idea and removes the heavy parts
-(multiple servers, a full blockchain node) so that it runs on one laptop.
+NAegisQ signs every banking transaction with a post-quantum signature (ML-DSA-65), records it in a tamper-evident
+log, and shows the result in a banking-style app that tells you plainly whether the data can still be trusted.
+The 2025 original needed PostgreSQL, a blockchain test network and several servers. This version keeps the idea and
+removes the heavy parts: **one Go binary and one SQLite file**, running on a laptop.
 
 > **Status: research prototype. Not audited. Not for real money.**
 
+![Home](docs/screenshots/real/app-desktop-home.png)
+
+## Quick start
+```
+go build -o naegisq ./cmd/naegisq
+bash scripts/demo.sh ./naegisq          # builds a demo, shows rules refusing bad payments, then catches a tampered copy
+cd demo-run && ../naegisq serve         # open http://127.0.0.1:8080/?as=nasa
+```
+Demo passphrase: `demo only passphrase`. Requires Go 1.24+ (and `python3` for the tamper step). No C compiler needed.
+
 ## Why post-quantum, and why now
 - A large quantum computer could break today's public-key crypto (RSA, ECC).
-- Attackers can **record encrypted traffic now and decrypt it later**
-  ("harvest now, decrypt later"). Banking data has a long shelf life.
-- NIST published the first post-quantum standards in August 2024:
-  **FIPS 203 (ML-KEM)** and **FIPS 204 (ML-DSA)**. NAegisQ uses both.
+- Attackers can **record encrypted traffic now and decrypt it later** ("harvest now, decrypt later").
+  Banking data has a long shelf life.
+- NIST published the first post-quantum standards in August 2024: **FIPS 203 (ML-KEM)** and **FIPS 204 (ML-DSA)**.
+  NAegisQ uses both.
 
-## What stage 1 does
+## Stage 1: crypto core
 | Piece | Choice | Why |
 |---|---|---|
 | Key exchange | X25519 **+** ML-KEM-768 (hybrid) | An attacker must break both |
@@ -28,6 +40,9 @@ University in 2025. This version keeps the idea and removes the heavy parts
 | Replay defence | timestamp window + one-time nonce | Recorded transactions can't be re-sent |
 | Downgrade defence | retired suites are refused | Nobody can force weaker crypto |
 
+The hybrid key exchange is a tested library with a demo (`naegisq demo`). It is **not yet used to encrypt stored
+records**; see Honest limits.
+
 ## Stage 2: key vault, database and proof of authorship
 | Piece | Choice |
 |---|---|
@@ -35,19 +50,16 @@ University in 2025. This version keeps the idea and removes the heavy parts
 | Database | SQLite in one file, pure Go (no C compiler needed) |
 | Replay defence | `UNIQUE(sender, nonce)` in the database, so it survives restarts |
 | Authorship record | author, project, origin and creation time **signed with the author's ML-DSA-65 key** |
-| Tamper check | `naegisq verify` re-checks that signature and every stored transaction |
+| Tamper check | `naegisq verify` re-checks that signature, every stored transaction, the log and the ledger |
 
-Try it:
 ```
-go build -o naegisq ./cmd/naegisq
 ./naegisq init                      # creates the database, the author key, the signed record
 ./naegisq user-add nasa
 ./naegisq user-add lifya
-./naegisq pay --from nasa --to lifya --note "Transfer 5000 ZMW"
-./naegisq list
 ./naegisq verify                    # exits non-zero if anything was altered
 ```
-Passphrases are typed hidden on a terminal (asked twice when new). `naegisq passwd` changes a key's passphrase without changing its fingerprint. `NAEGISQ_PASSPHRASE` skips the prompt for scripts.
+Passphrases are typed hidden on a terminal (asked twice when new). `naegisq passwd` changes a key's passphrase without
+changing its fingerprint. `NAEGISQ_PASSPHRASE` skips the prompt for scripts.
 
 **Author fingerprint:** `fed5d1cfc43db4487dd28fab`. Anyone holding a copy of the database can run
 `naegisq verify` and compare the fingerprint it prints with this one. Editing the name in the database
@@ -77,33 +89,37 @@ A receipt carries a ~log2(n)-hash proof: 20 hashes (640 bytes) for a million tra
 silently edit (a GitHub release, a post). Records added after the last published checkpoint can still be
 removed without trace until the next one. Run `checkpoint` after each batch of transactions.
 
-## Stage 5: banking-style app and ledger rules
-```
-./naegisq init && ./naegisq seed-demo --dir demo-data && ./naegisq checkpoint --dir demo-data
-./naegisq serve --dir demo-data
-```
-Payments now carry an amount in ngwee (ZMW). The log enforces the rules itself: only the `bank` treasury
-can issue deposits, nobody can pay the treasury or themselves, and overspending is refused and never logged.
-`pay --amount 250 --ref "Groceries"`, `deposit`, and `balances` are new. The web app has Home, Activity,
-Security and a per-transaction **Security proof** (signature, log position, covering checkpoint). It is still
-read-only: Send shows the command to run. The design is original (malachite and copper, a nod to the
-Copperbelt) and is not affiliated with any bank.
-
-## Stage 4: local dashboard
+## Stage 4: local, read-only web app
 ```
 ./naegisq serve        # http://127.0.0.1:8080
 ```
-A single embedded page shows the **Log verified** / **Tampering detected** result, the signed author record
-(with a box to compare the fingerprint you published), checkpoints, transactions, and a receipt checker.
-It is **read-only and holds no keys**, listens on loopback only, checks the Host header against DNS
-rebinding, sends a strict Content-Security-Policy, and writes data with `textContent` only.
+A single embedded page, served by the same binary. It is **read-only and holds no keys**, listens on loopback only,
+checks the Host header against DNS rebinding, sends a strict Content-Security-Policy, and writes data with
+`textContent` only.
 
-See [THREAT-MODEL.md](THREAT-MODEL.md) for what is and is not defended, with the test behind each claim,
-and [DEMO-SCRIPT.md](DEMO-SCRIPT.md) for a 3-minute demo.
+## Stage 5: banking-style app and ledger rules
+Payments carry an amount in ngwee (ZMW). The log enforces the rules itself:
+- only the `bank` treasury can issue deposits,
+- nobody can pay the treasury or themselves,
+- overspending is refused and never logged, even when two payments race to spend the same money.
+
+```
+./naegisq deposit --to nasa --amount 500.00 --ref "Opening deposit"     # signed as the treasury
+./naegisq pay --from nasa --to lifya --amount 250.00 --ref "Groceries"
+./naegisq balances
+./naegisq seed-demo --dir demo-data      # a ready-made demo: 5 accounts, 15 payments over 9 days
+```
+The app has **Home** (balance, money in and out, recent activity), **Activity** (search and filters), **Security**
+(log verified or tampering detected, author fingerprint check, checkpoints, receipt checker) and a per-transaction
+**Security proof**: signature valid, log position, and whether a signed checkpoint covers it. Send shows the
+command to run, because signing happens on the command line. The design is original (malachite green and copper, a
+nod to the Copperbelt) and is not affiliated with any bank.
+
+## Screenshots
+All taken on my own machine, running the demo data from `scripts/demo.sh`. The author fingerprints shown in them
+belong to the throwaway demo databases, not to the fingerprint published above for my real database.
 
 <!-- real-screenshots-start -->
-### Screenshots (taken on my own machine)
-
 **The app**
 
 ![Activity](docs/screenshots/real/app-desktop-activity.png)  
@@ -178,22 +194,14 @@ and [DEMO-SCRIPT.md](DEMO-SCRIPT.md) for a 3-minute demo.
 
 <!-- real-screenshots-end -->
 
-## Screenshots
+## Evidence and demo
+- Saved output of the tests, the benchmarks and a full demo run: [docs/evidence](docs/evidence)
+- What is and is not defended, with the test behind each claim: [THREAT-MODEL.md](THREAT-MODEL.md)
+- A 3-minute demo script and readiness checklist: [DEMO-SCRIPT.md](DEMO-SCRIPT.md)
+- How to present it and take your own screenshots: [docs/PRESENTING.md](docs/PRESENTING.md)
+- What every file does, in plain words: [FILES-EXPLAINED.md](FILES-EXPLAINED.md)
 
-Captured from the running app on the demo data (`scripts/demo.sh`). Saved text output of the tests and the demo is in
-[docs/evidence](docs/evidence). See [docs/PRESENTING.md](docs/PRESENTING.md) for how to present it.
-
-| Home | Transaction proof | Security |
-|---|---|---|
-| ![Home](docs/screenshots/01-mobile-home.png) | ![Proof](docs/screenshots/03-mobile-transaction-proof.png) | ![Security](docs/screenshots/04-mobile-security.png) |
-
-| Healthy log | Tampering caught |
-|---|---|
-| ![Desktop home](docs/screenshots/06-desktop-home.png) | ![Tampering](docs/screenshots/11-desktop-TAMPERING-detected.png) |
-
-
-
-## Try it (stage 1 demo)
+## Try the crypto demo
 ```
 go test ./...
 go run ./cmd/naegisq suites
@@ -218,27 +226,36 @@ Post-quantum security costs **bandwidth and storage**, not speed. That trade-off
 the main engineering lesson of the migration.
 
 ## Layout
+- `cmd/naegisq` the command-line program (init, pay, deposit, balances, verify, checkpoint, receipt, serve, ...)
 - `internal/suite` registry of algorithms and their status (active / deprecated / rejected)
 - `internal/identity` a user's three key pairs
-- `internal/hybrid` hybrid encryption (Seal / Open)
+- `internal/hybrid` hybrid encryption (Seal / Open), a library and demo
 - `internal/tx` signed transactions, verification, replay protection
+- `internal/ledger` the money rules: amounts in ngwee, treasury, no overdrafts
 - `internal/keystore` passphrase-encrypted private keys on disk
-- `internal/store` SQLite database, signed authorship record, Merkle log, checkpoints, receipts, tamper check
-- `internal/web` the read-only dashboard (embedded static page and JSON API)
-- `THREAT-MODEL.md`, `DEMO-SCRIPT.md`
 - `internal/merkle` RFC 6962 Merkle tree with inclusion and consistency proofs
-- `scripts/smoke.sh` end-to-end check of the built program
+- `internal/store` SQLite database, signed authorship record, Merkle log, checkpoints, receipts, tamper check
+- `internal/web` the read-only app: embedded static page and JSON API (`/api/accounts`, `/api/activity`, `/api/tx`, ...)
 - `internal/provenance` the author details compiled into the program
-- `cmd/naegisq` demo CLI
 - `bench` benchmarks
+- `scripts` `smoke.sh` (end-to-end check), `demo.sh` (the demo), `preflight.sh`, `capture.sh` and `capture-code.sh` (screenshots)
+- `docs` screenshots and saved evidence
 
 ## Roadmap
-2. (done) Encrypted key storage on disk, SQLite store, signed authorship record
+1. (done) Crypto core: hybrid KEM, ML-DSA-65 signatures, algorithm registry, replay and downgrade defence
+2. (done) Encrypted key storage, SQLite store, signed authorship record
 3. (done) Merkle-tree audit log, signed checkpoints, receipts, `verify`
-4. (done) Local read-only dashboard in the same binary
-5. (done) Threat model, CI. Demo video: recording is up to the author
-6. Wire hybrid encryption into stored records; Argon2id; automatic checkpoint publishing
+4. (done) Local read-only web app in the same binary
+5. (done) Ledger rules, banking-style app, threat model, CI
+6. Next: wire hybrid encryption into stored records; Argon2id for the key vault; automatic checkpoint publishing
 
 ## Honest limits
-Tested by me. No third-party audit. The log is single-writer SQLite, not a distributed system. PBKDF2 (not Argon2id) protects the keys at rest. Libraries: Go
-standard library (`crypto/mlkem`, `crypto/hkdf`) and Cloudflare CIRCL (ML-DSA).
+- Tested by me. No third-party audit.
+- Hybrid encryption (X25519 + ML-KEM-768) is implemented and tested but is **not yet used to encrypt stored
+  transactions**. Signatures (ML-DSA-65), the log and the ledger are in use today.
+- No network protocol or user logins: users are key pairs, and signing happens on the command line.
+- The log is single-writer SQLite, not a distributed system. Checkpoints only protect you once you publish them.
+- PBKDF2 (not Argon2id) protects the keys at rest.
+- Not real money: no fees, reversals, or settlement.
+- Libraries: Go standard library (`crypto/mlkem`, `crypto/hkdf`, `crypto/pbkdf2`), Cloudflare CIRCL (ML-DSA) and
+  ncruces go-sqlite3.

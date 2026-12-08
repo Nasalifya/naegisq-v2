@@ -20,7 +20,7 @@ cap = {
  "code-8-go-mod": "Dependencies: go.mod"}
 out = ["<!-- real-screenshots-start -->"]
 if names:
-    out.append("### Screenshots (taken on my own machine)\n")
+    pass
     for title, pre in (("The app", "app-"), ("Terminal", "terminal-"), ("Code", "code-")):
         g = group(pre)
         if not g: continue

@@ -31,4 +31,5 @@
 - bank.go (in web): read-only endpoints for the app: /api/accounts, /api/activity and /api/tx. They never hold a key.
 - static/index.html, style.css, app.js: the banking-style app (Home, Activity, Security, and a Security proof for each transaction). The page never builds HTML from data; it only sets text.
 - scripts/demo.sh: one command that builds a throwaway demo, shows the rules refusing bad payments, seals and verifies the log, then tampers with a copy and shows verify catching it.
-- docs/screenshots and docs/evidence: pictures of the running app, and the saved text output of the tests and the demo. docs/PRESENTING.md lists the real terminal and code screenshots to add.
+- scripts/preflight.sh, capture.sh, capture-code.sh, shot.ps1, gallery.sh: check the computer is ready, then take real screenshots of your own terminal, the app and your code, and put them in the README.
+- docs/screenshots and docs/evidence: pictures of the running app, and the saved text output of the tests and the demo. All screenshots are real captures taken by the capture scripts; docs/PRESENTING.md explains how to retake them.
