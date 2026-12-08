@@ -39,9 +39,9 @@ Try it:
 ```
 go build -o naegisq ./cmd/naegisq
 ./naegisq init                      # creates the database, the author key, the signed record
-./naegisq user-add alice
-./naegisq user-add bob
-./naegisq pay --from alice --to bob --note "Transfer 5000 ZMW"
+./naegisq user-add nasa
+./naegisq user-add lifya
+./naegisq pay --from nasa --to lifya --note "Transfer 5000 ZMW"
 ./naegisq list
 ./naegisq verify                    # exits non-zero if anything was altered
 ```

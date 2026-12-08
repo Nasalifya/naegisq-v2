@@ -61,54 +61,54 @@ func step(n int, s string) { fmt.Printf("\n[%d] %s\n", n, s) }
 func demo() error {
 	fmt.Println(provenance.Banner())
 	now := time.Now()
-	alice, err := identity.New("alice")
+	nasa, err := identity.New("nasa")
 	if err != nil {
 		return err
 	}
-	bob, err := identity.New("bob")
+	lifya, err := identity.New("lifya")
 	if err != nil {
 		return err
 	}
 	fmt.Println("Suite in use:", suite.Default().ID, "-", suite.Default().KEM, "/", suite.Default().Signature)
-	fmt.Println("alice fingerprint:", alice.Public().Fingerprint())
-	fmt.Println("bob   fingerprint:", bob.Public().Fingerprint())
+	fmt.Println("nasa  fingerprint:", nasa.Public().Fingerprint())
+	fmt.Println("lifya fingerprint:", lifya.Public().Fingerprint())
 
-	step(1, "Alice signs a transfer; the bank verifies it")
-	t, _ := tx.New("alice", "bob", "Transfer 5000 ZMW to account 002", now)
-	s, err := tx.Sign(alice, t)
+	step(1, "Nasa signs a transfer; the bank verifies it")
+	t, _ := tx.New("nasa", "lifya", "Transfer 5000 ZMW to account 002", now)
+	s, err := tx.Sign(nasa, t)
 	if err != nil {
 		return err
 	}
 	v := tx.NewVerifier(tx.DefaultPolicy())
 	fmt.Printf("  signature size: %d bytes\n", len(s.Signature))
-	fmt.Println("  verify:", result(v.Verify(alice.Public(), s, now)))
+	fmt.Println("  verify:", result(v.Verify(nasa.Public(), s, now)))
 
 	step(2, "Attacker replays the same transaction")
-	fmt.Println("  verify:", result(v.Verify(alice.Public(), s, now)))
+	fmt.Println("  verify:", result(v.Verify(nasa.Public(), s, now)))
 
 	step(3, "Attacker changes the amount")
 	forged := *s
 	forged.Tx.Payload = "Transfer 500000 ZMW to account 666"
-	fmt.Println("  verify:", result(tx.NewVerifier(tx.DefaultPolicy()).Verify(alice.Public(), &forged, now)))
+	fmt.Println("  verify:", result(tx.NewVerifier(tx.DefaultPolicy()).Verify(nasa.Public(), &forged, now)))
 
 	step(4, "Attacker presents a recording from an hour ago")
-	fmt.Println("  verify:", result(tx.NewVerifier(tx.DefaultPolicy()).Verify(alice.Public(), s, now.Add(time.Hour))))
+	fmt.Println("  verify:", result(tx.NewVerifier(tx.DefaultPolicy()).Verify(nasa.Public(), s, now.Add(time.Hour))))
 
-	step(5, "Alice encrypts a message to Bob (hybrid X25519 + ML-KEM-768)")
-	env, err := hybrid.Seal(bob.Public(), "alice", []byte("Account 002 PIN reset approved"))
+	step(5, "Nasa encrypts a message to Lifya (hybrid X25519 + ML-KEM-768)")
+	env, err := hybrid.Seal(lifya.Public(), "nasa", []byte("Account 002 PIN reset approved"))
 	if err != nil {
 		return err
 	}
 	fmt.Printf("  envelope: ML-KEM ciphertext %d bytes, ciphertext %d bytes\n", len(env.KEMCiphertext), len(env.Ciphertext))
-	pt, err := hybrid.Open(bob, "alice", env)
-	fmt.Printf("  bob opens it: %q (%s)\n", pt, result(err))
+	pt, err := hybrid.Open(lifya, "nasa", env)
+	fmt.Printf("  lifya opens it: %q (%s)\n", pt, result(err))
 
 	step(6, "Someone else tries to open it, and someone downgrades the suite")
 	eve, _ := identity.New("eve")
-	_, err = hybrid.Open(eve, "alice", env)
+	_, err = hybrid.Open(eve, "nasa", env)
 	fmt.Println("  eve opens it:", result(err))
 	env.Suite = suite.NQ0
-	_, err = hybrid.Open(bob, "alice", env)
+	_, err = hybrid.Open(lifya, "nasa", env)
 	fmt.Println("  downgrade to classical-only:", result(err))
 	return nil
 }
