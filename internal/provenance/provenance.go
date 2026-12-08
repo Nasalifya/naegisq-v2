@@ -11,7 +11,7 @@ const (
 	Author     = "Nasalifya Simbeye"
 	Project    = "NAegisQ"
 	Origin     = "BSc Computer Science final-year project, ZCAS University, 2025; rebuilt 2026"
-	Repository = "https://github.com/nasalifya/naegisq"
+	Repository = "https://github.com/Nasalifya/naegisq-v2"
 	Contact    = "nasalifya@outlook.com"
 )
 

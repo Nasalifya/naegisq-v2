@@ -13,7 +13,11 @@ cap = {
  "terminal-3-balances": "Balances", "terminal-4-rules-refuse": "Overspending and paying the treasury are refused",
  "terminal-5-verify-ok": "verify: everything checks out", "terminal-6-tamper-caught": "verify: tampering caught",
  "terminal-7-attack-tests": "Every attack is a test", "code-1-ledger-rules": "The money rules", "code-2-accept-transaction": "Accepting a payment",
- "code-3-race-test": "Two payments racing to spend the same money"}
+ "code-3-race-test": "Two payments racing to spend the same money",
+ "code-4-crypto-suite-config": "Crypto settings: allowed algorithm bundles (NQ-1 active, NQ-0 rejected)",
+ "code-5-keystore-settings": "Key vault settings: 600,000 PBKDF2 iterations",
+ "code-6-ci-workflow": "CI: vet and race tests on Linux and Windows", "code-7-gitignore": ".gitignore: keys and databases are never committed",
+ "code-8-go-mod": "Dependencies: go.mod"}
 out = ["<!-- real-screenshots-start -->"]
 if names:
     out.append("### Screenshots (taken on my own machine)\n")

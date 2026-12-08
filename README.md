@@ -1,5 +1,7 @@
 # NAegisQ v2 (crypto core, key vault, database, tamper-evident log, dashboard)
 
+> Original 2025 final-year version (as graded): [github.com/Nasalifya/naegisq](https://github.com/Nasalifya/naegisq). This repository is the lighter 2026 rebuild.
+
 By **Nasalifya Simbeye** (BSc Computer Science, ZCAS University). MIT licence.
 
 A lighter rebuild of my final-year project, **NAegisQ**, a post-quantum security
@@ -100,6 +102,80 @@ See [THREAT-MODEL.md](THREAT-MODEL.md) for what is and is not defended, with the
 and [DEMO-SCRIPT.md](DEMO-SCRIPT.md) for a 3-minute demo.
 
 <!-- real-screenshots-start -->
+### Screenshots (taken on my own machine)
+
+**The app**
+
+![Activity](docs/screenshots/real/app-desktop-activity.png)  
+*Activity*
+
+![Home (desktop)](docs/screenshots/real/app-desktop-home.png)  
+*Home (desktop)*
+
+![Security: log verified](docs/screenshots/real/app-desktop-security.png)  
+*Security: log verified*
+
+![Tampering detected](docs/screenshots/real/app-desktop-tampering-detected.png)  
+*Tampering detected*
+
+![Activity (phone)](docs/screenshots/real/app-mobile-activity.png)  
+*Activity (phone)*
+
+![Home (phone)](docs/screenshots/real/app-mobile-home.png)  
+*Home (phone)*
+
+![Tampering detected (phone)](docs/screenshots/real/app-mobile-tampering.png)  
+*Tampering detected (phone)*
+
+**Terminal**
+
+![All tests pass (-race)](docs/screenshots/real/terminal-1-tests.png)  
+*All tests pass (-race)*
+
+![Create the database](docs/screenshots/real/terminal-2-create.png)  
+*Create the database*
+
+![Balances](docs/screenshots/real/terminal-3-balances.png)  
+*Balances*
+
+![Overspending and paying the treasury are refused](docs/screenshots/real/terminal-4-rules-refuse.png)  
+*Overspending and paying the treasury are refused*
+
+![verify: everything checks out](docs/screenshots/real/terminal-5-verify-ok.png)  
+*verify: everything checks out*
+
+![verify: tampering caught](docs/screenshots/real/terminal-6-tamper-caught.png)  
+*verify: tampering caught*
+
+![Every attack is a test](docs/screenshots/real/terminal-7-attack-tests.png)  
+*Every attack is a test*
+
+**Code**
+
+![The money rules](docs/screenshots/real/code-1-ledger-rules.png)  
+*The money rules*
+
+![Accepting a payment](docs/screenshots/real/code-2-accept-transaction.png)  
+*Accepting a payment*
+
+![Two payments racing to spend the same money](docs/screenshots/real/code-3-race-test.png)  
+*Two payments racing to spend the same money*
+
+![Crypto settings: allowed algorithm bundles (NQ-1 active, NQ-0 rejected)](docs/screenshots/real/code-4-crypto-suite-config.png)  
+*Crypto settings: allowed algorithm bundles (NQ-1 active, NQ-0 rejected)*
+
+![Key vault settings: 600,000 PBKDF2 iterations](docs/screenshots/real/code-5-keystore-settings.png)  
+*Key vault settings: 600,000 PBKDF2 iterations*
+
+![CI: vet and race tests on Linux and Windows](docs/screenshots/real/code-6-ci-workflow.png)  
+*CI: vet and race tests on Linux and Windows*
+
+![.gitignore: keys and databases are never committed](docs/screenshots/real/code-7-gitignore.png)  
+*.gitignore: keys and databases are never committed*
+
+![Dependencies: go.mod](docs/screenshots/real/code-8-go-mod.png)  
+*Dependencies: go.mod*
+
 <!-- real-screenshots-end -->
 
 ## Screenshots
