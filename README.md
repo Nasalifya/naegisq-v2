@@ -65,5 +65,5 @@ the main engineering lesson of the migration.
 5. Threat model, CI, demo video
 
 ## Honest limits
-Written with AI assistance and tested by me. No third-party audit. Libraries: Go
+Tested by me. No third-party audit. Libraries: Go
 standard library (`crypto/mlkem`, `crypto/hkdf`) and Cloudflare CIRCL (ML-DSA).
