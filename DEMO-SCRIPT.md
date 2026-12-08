@@ -11,6 +11,29 @@
 > receipt and a tampered copy) in one go. Use it for a practice run or to prepare the two dashboards
 > (healthy on :8080, tampered on :8081). See `docs/PRESENTING.md`.
 
+## Before you present: 5-minute readiness check
+
+1. `cd ~/NAegisQ && bash scripts/preflight.sh` : every line should say [ok] (lines marked [opt] are optional).
+2. Build the demo once and look at both dashboards:
+   ```
+   bash scripts/demo.sh ./naegisq
+   cd demo-run          && ../naegisq serve --addr 127.0.0.1:8080     # terminal 1
+   cd demo-run-tampered && ../naegisq serve --addr 127.0.0.1:8081     # terminal 2
+   ```
+   Open `http://127.0.0.1:8080/?as=nasa` (healthy) and `http://127.0.0.1:8081/?as=nasa` (tampered) in two browser tabs.
+3. Zoom the terminal (Ctrl+scroll) until the back of the room could read it, and close other windows and notifications.
+4. Practise the 3 minutes once with a timer. Press Ctrl+C in both servers afterwards.
+5. Have these open as a backup if the demo fails: the screenshots in `docs/screenshots/` and `docs/evidence/demo-run.txt`.
+
+### If something goes wrong
+| What happens | What to do |
+|---|---|
+| "address already in use" | `pkill -f 'naegisq serve'`, then start the server again |
+| Browser says the site can't be reached | Check the server terminal is still running; use `127.0.0.1`, not `localhost` |
+| Dashboard shows "Tampering detected" on the healthy one | Re-run `bash scripts/demo.sh ./naegisq` to rebuild a clean demo folder |
+| Asked for a passphrase | For the demo folders it is `demo only passphrase` |
+| Anything else breaks | Say so calmly and show the screenshots: the evidence is in the repository |
+
 ## Scene 1: the problem (0:00 to 0:25) on camera or title slide
 > "Today's encryption can be recorded now and broken later by a quantum computer. Banks keep data for decades,
 > so that matters now. I built NAegisQ as my final-year project at ZCAS in 2025, before post-quantum was

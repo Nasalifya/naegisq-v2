@@ -131,9 +131,12 @@ async function loadBase() {
   state.all = acc.accounts;
   state.status = st;
   const names = state.accounts.map((a) => a.id);
+  // ?as=name picks the account (handy for demos and screenshots); otherwise the last one used, else the author "nasa".
+  const asParam = new URLSearchParams(location.search).get("as");
+  if (names.includes(asParam)) state.user = asParam;
   if (!state.user || !names.includes(state.user)) {
     const saved = savedUser();
-    state.user = names.includes(saved) ? saved : names[0] || null;
+    state.user = names.includes(saved) ? saved : names.includes("nasa") ? "nasa" : names[0] || null;
   }
 }
 const acct = (id) => state.all.find((a) => a.id === id);

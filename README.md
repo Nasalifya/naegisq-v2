@@ -99,6 +99,9 @@ rebinding, sends a strict Content-Security-Policy, and writes data with `textCon
 See [THREAT-MODEL.md](THREAT-MODEL.md) for what is and is not defended, with the test behind each claim,
 and [DEMO-SCRIPT.md](DEMO-SCRIPT.md) for a 3-minute demo.
 
+<!-- real-screenshots-start -->
+<!-- real-screenshots-end -->
+
 ## Screenshots
 
 Captured from the running app on the demo data (`scripts/demo.sh`). Saved text output of the tests and the demo is in

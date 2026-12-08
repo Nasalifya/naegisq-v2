@@ -11,3 +11,5 @@ demo-run/
 demo-run-tampered/
 demo-data/
 receipt.json
+demo-capture/
+demo-capture-tampered/

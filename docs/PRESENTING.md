@@ -18,7 +18,18 @@ cd demo-run-tampered && ../naegisq serve --addr 127.0.0.1:8081   # one amount ed
 ```
 Show `http://127.0.0.1:8080` then `http://127.0.0.1:8081`: **Log verified** against **Tampering detected**.
 
-## Capture checklist: real terminal and code (about 10 minutes)
+## Take real screenshots automatically (about 3 minutes)
+```
+cd ~/NAegisQ
+bash scripts/capture.sh
+```
+Run it in Windows Terminal and leave the window in front. It runs the real commands, screenshots your actual terminal
+window, shows the app in Edge (healthy and tampered, desktop and phone size), opens your code in VS Code and
+screenshots it. Everything lands in `docs/screenshots/real/` and the README gallery is updated for you.
+Then look at each image and commit: `git add docs README.md && git commit -m "Add real screenshots" && git push`.
+If a step cannot capture (the script says which), use the manual checklist below for just that one.
+
+## Manual checklist (fallback)
 Terminal: Windows Terminal, font Cascadia Mono 16 pt, window about 110 columns. Screenshot with Win+Shift+S.
 Save into `docs/screenshots/real/` with these names.
 
