@@ -4,8 +4,8 @@ naegisq-data/
 *.db
 *.db-journal
 # build output
-naegisq
-naegisq.exe
+/naegisq
+/naegisq.exe
 *.exe
 demo-run/
 demo-run-tampered/
