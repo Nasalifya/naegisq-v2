@@ -45,7 +45,7 @@ go build -o naegisq ./cmd/naegisq
 ./naegisq list
 ./naegisq verify                    # exits non-zero if anything was altered
 ```
-Set `NAEGISQ_PASSPHRASE` to skip the prompt (typed passphrases are visible on screen: a known limit).
+Passphrases are typed hidden on a terminal (asked twice when new). `naegisq passwd` changes a key's passphrase without changing its fingerprint. `NAEGISQ_PASSPHRASE` skips the prompt for scripts.
 
 **Author fingerprint:** `fed5d1cfc43db4487dd28fab`. Anyone holding a copy of the database can run
 `naegisq verify` and compare the fingerprint it prints with this one. Editing the name in the database
@@ -119,5 +119,5 @@ the main engineering lesson of the migration.
 5. Threat model, CI, demo video
 
 ## Honest limits
-Tested by me. No third-party audit. The log is single-writer SQLite, not a distributed system. PBKDF2 (not Argon2id) protects the keys at rest. Passphrase entry is visible on screen. Libraries: Go
+Tested by me. No third-party audit. The log is single-writer SQLite, not a distributed system. PBKDF2 (not Argon2id) protects the keys at rest. Libraries: Go
 standard library (`crypto/mlkem`, `crypto/hkdf`) and Cloudflare CIRCL (ML-DSA).

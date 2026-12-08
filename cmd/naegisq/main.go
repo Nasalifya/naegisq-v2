@@ -53,7 +53,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: naegisq suites | demo | about | init | user-add <id> | pay | list | verify | checkpoint | receipt <id> | check-receipt <file>")
+	fmt.Fprintln(os.Stderr, "usage: naegisq suites | demo | about | init | user-add <id> | pay | list | verify | checkpoint | passwd [id] | receipt <id> | check-receipt <file>")
 }
 
 func step(n int, s string) { fmt.Printf("\n[%d] %s\n", n, s) }

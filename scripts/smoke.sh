@@ -10,6 +10,16 @@ cd "$D"
 "$NQ" user-add alice >/dev/null; "$NQ" user-add bob >/dev/null
 for n in 1 2 3; do "$NQ" pay --from alice --to bob --note "pay $n" >/dev/null; done
 "$NQ" checkpoint >/dev/null
+# change the author passphrase, then use the new one
+NAEGISQ_OLD_PASSPHRASE="$NAEGISQ_PASSPHRASE" NAEGISQ_NEW_PASSPHRASE="a different strong phrase" "$NQ" passwd >/dev/null
+if "$NQ" checkpoint >/dev/null 2>&1; then echo "FAIL: old passphrase still works"; exit 1; fi
+export NAEGISQ_PASSPHRASE="a different strong phrase"
+"$NQ" pay --from alice --to bob --note "pay 4" >/dev/null 2>&1 && echo "FAIL: alice key opened with the wrong passphrase" && exit 1
+export NAEGISQ_PASSPHRASE="smoke test passphrase"
+"$NQ" pay --from alice --to bob --note "pay 4" >/dev/null
+export NAEGISQ_PASSPHRASE="a different strong phrase"
+"$NQ" checkpoint >/dev/null
+export NAEGISQ_PASSPHRASE="smoke test passphrase"
 "$NQ" verify >/dev/null
 ID=$("$NQ" list | sed -n 2p | sed 's/.*id=//')
 "$NQ" receipt "$ID" --out r.json >/dev/null
