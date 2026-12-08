@@ -23,7 +23,6 @@ import (
 
 	"github.com/nasalifya/naegisq/internal/identity"
 	"github.com/nasalifya/naegisq/internal/provenance"
-	"github.com/nasalifya/naegisq/internal/tx"
 )
 
 // SchemaVersion of the database layout.
@@ -72,8 +71,22 @@ CREATE TABLE IF NOT EXISTS transactions (
   signature BLOB NOT NULL,
   accepted_at INTEGER NOT NULL,
   UNIQUE (sender, nonce)
+);
+CREATE TABLE IF NOT EXISTS log_leaves (
+  idx INTEGER PRIMARY KEY,
+  tx_id TEXT NOT NULL UNIQUE REFERENCES transactions(id),
+  leaf_hash BLOB NOT NULL
+);
+CREATE TABLE IF NOT EXISTS checkpoints (
+  size INTEGER PRIMARY KEY,
+  root TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  signature TEXT NOT NULL
 );`)
-	return err
+	if err != nil {
+		return err
+	}
+	return s.backfillLog()
 }
 
 // ---- authorship record ----
@@ -237,87 +250,3 @@ func (s *Store) UserIDs() ([]string, error) {
 }
 
 // ---- transactions ----
-
-// Accept verifies a signed transaction and stores it. The nonce is made
-// unique by the database itself, so replay protection survives restarts.
-func (s *Store) Accept(sg *tx.Signed, now time.Time) error {
-	if sg == nil {
-		return tx.ErrBadSignature
-	}
-	pub, err := s.User(sg.Tx.Sender)
-	if err != nil {
-		return err
-	}
-	// A fresh in-memory verifier does the time-window and signature checks;
-	// the UNIQUE (sender, nonce) constraint below is the durable replay check.
-	if err := tx.NewVerifier(tx.DefaultPolicy()).Verify(pub, sg, now); err != nil {
-		return err
-	}
-	_, err = s.db.Exec(`INSERT INTO transactions(id,sender,recipient,ts,nonce,suite,payload,signature,accepted_at)
-		VALUES(?,?,?,?,?,?,?,?,?)`,
-		sg.Tx.ID, sg.Tx.Sender, sg.Tx.Recipient, sg.Tx.Timestamp, sg.Tx.Nonce, sg.Tx.Suite, sg.Tx.Payload, sg.Signature, now.Unix())
-	if err != nil {
-		if strings.Contains(err.Error(), "UNIQUE") || strings.Contains(err.Error(), "constraint") {
-			return tx.ErrReplay
-		}
-		return err
-	}
-	return nil
-}
-
-// List returns stored transactions, oldest first.
-func (s *Store) List() ([]tx.Signed, error) {
-	rows, err := s.db.Query(`SELECT id,sender,recipient,ts,nonce,suite,payload,signature FROM transactions ORDER BY accepted_at, id`)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var out []tx.Signed
-	for rows.Next() {
-		var t tx.Transaction
-		var sig []byte
-		if err := rows.Scan(&t.ID, &t.Sender, &t.Recipient, &t.Timestamp, &t.Nonce, &t.Suite, &t.Payload, &sig); err != nil {
-			return nil, err
-		}
-		t.Version = tx.Version
-		out = append(out, tx.Signed{Tx: t, Signature: sig})
-	}
-	return out, rows.Err()
-}
-
-// Report is the result of VerifyAll.
-type Report struct {
-	Authorship   Authorship
-	AuthorshipOK bool
-	Checked      int
-	Problems     []string
-}
-
-// VerifyAll checks the authorship record and every stored transaction's
-// signature. Problems lists every record that fails.
-func (s *Store) VerifyAll() (Report, error) {
-	var r Report
-	a, err := s.VerifyAuthorship()
-	r.Authorship = a
-	r.AuthorshipOK = err == nil
-	if err != nil {
-		r.Problems = append(r.Problems, err.Error())
-	}
-	all, err := s.List()
-	if err != nil {
-		return r, err
-	}
-	for _, sg := range all {
-		sg := sg
-		pub, err := s.User(sg.Tx.Sender)
-		if err != nil {
-			r.Problems = append(r.Problems, fmt.Sprintf("transaction %s: %v", sg.Tx.ID, err))
-			continue
-		}
-		if err := tx.CheckSignature(pub, &sg); err != nil {
-			r.Problems = append(r.Problems, fmt.Sprintf("transaction %s: %v", sg.Tx.ID, err))
-		}
-		r.Checked++
-	}
-	return r, nil
-}

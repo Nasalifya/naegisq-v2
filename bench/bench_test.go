@@ -8,6 +8,7 @@ import (
 
 	"github.com/nasalifya/naegisq/internal/hybrid"
 	"github.com/nasalifya/naegisq/internal/identity"
+	"github.com/nasalifya/naegisq/internal/merkle"
 	"github.com/nasalifya/naegisq/internal/tx"
 )
 
@@ -56,6 +57,42 @@ func BenchmarkSealOpen(b *testing.B) {
 		}
 		if _, err := hybrid.Open(bob, alice.ID, env); err != nil {
 			b.Fatal(err)
+		}
+	}
+}
+
+func benchLeaves(n int) []merkle.Hash {
+	out := make([]merkle.Hash, n)
+	for i := range out {
+		out[i][0], out[i][1], out[i][2] = byte(i), byte(i>>8), byte(i>>16)
+	}
+	return out
+}
+
+func BenchmarkMerkleRoot10kLeaves(b *testing.B) {
+	l := benchLeaves(10000)
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		merkle.Root(l)
+	}
+}
+
+func BenchmarkMerkleInclusionProof10kLeaves(b *testing.B) {
+	l := benchLeaves(10000)
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		merkle.InclusionProof(4321, l)
+	}
+}
+
+func BenchmarkMerkleVerifyInclusion(b *testing.B) {
+	l := benchLeaves(10000)
+	root := merkle.Root(l)
+	p, _ := merkle.InclusionProof(4321, l)
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		if !merkle.VerifyInclusion(l[4321], 4321, len(l), p, root) {
+			b.Fatal("verify failed")
 		}
 	}
 }

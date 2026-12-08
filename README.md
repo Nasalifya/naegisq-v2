@@ -1,4 +1,4 @@
-# NAegisQ v2 (stages 1-2: crypto core, key vault, database)
+# NAegisQ v2 (stages 1-3: crypto core, key vault, database, tamper-evident log)
 
 By **Nasalifya Simbeye** (BSc Computer Science, ZCAS University). MIT licence.
 
@@ -51,6 +51,30 @@ Set `NAEGISQ_PASSPHRASE` to skip the prompt (typed passphrases are visible on sc
 `naegisq verify` and compare the fingerprint it prints with this one. Editing the name in the database
 breaks the signature; re-signing it with a different key changes the fingerprint.
 
+## Stage 3: tamper-evident audit log
+Every accepted transaction is also appended to an **append-only Merkle tree**, the same structure
+Certificate Transparency uses (RFC 6962). The author signs **checkpoints** (size + root), so:
+
+| If someone... | ...this catches it |
+|---|---|
+| edits a stored transaction | its signature and its log entry no longer match |
+| deletes or reorders records | the log's root no longer matches the signed checkpoint |
+| deletes the newest records | a checkpoint of a larger size exists, so the shrunken log is flagged |
+| forges a checkpoint | the author's ML-DSA-65 signature fails |
+
+```
+./naegisq checkpoint                       # sign the current log state with the author key
+./naegisq list                             # shows each transaction's id
+./naegisq receipt <id> --out receipt.json  # portable proof that one transaction is in the log
+./naegisq check-receipt receipt.json       # anyone can check it offline, no database needed
+./naegisq verify
+```
+A receipt carries a ~log2(n)-hash proof: 20 hashes (640 bytes) for a million transactions.
+
+**Publish your checkpoints.** A checkpoint only protects you once it exists somewhere an attacker cannot
+silently edit (a GitHub release, a post). Records added after the last published checkpoint can still be
+removed without trace until the next one. Run `checkpoint` after each batch of transactions.
+
 ## Try it (stage 1 demo)
 ```
 go test ./...
@@ -81,17 +105,19 @@ the main engineering lesson of the migration.
 - `internal/hybrid` hybrid encryption (Seal / Open)
 - `internal/tx` signed transactions, verification, replay protection
 - `internal/keystore` passphrase-encrypted private keys on disk
-- `internal/store` SQLite database, signed authorship record, tamper check
+- `internal/store` SQLite database, signed authorship record, Merkle log, checkpoints, receipts, tamper check
+- `internal/merkle` RFC 6962 Merkle tree with inclusion and consistency proofs
+- `scripts/smoke.sh` end-to-end check of the built program
 - `internal/provenance` the author details compiled into the program
 - `cmd/naegisq` demo CLI
 - `bench` benchmarks
 
 ## Roadmap
 2. (done) Encrypted key storage on disk, SQLite store, signed authorship record
-3. Merkle-tree audit log with signed checkpoints and a `verify` command that detects tampering
+3. (done) Merkle-tree audit log, signed checkpoints, receipts, `verify`
 4. Small web UI, single binary
 5. Threat model, CI, demo video
 
 ## Honest limits
-Tested by me. No third-party audit. PBKDF2 (not Argon2id) protects the keys at rest. Passphrase entry is visible on screen. Libraries: Go
+Tested by me. No third-party audit. The log is single-writer SQLite, not a distributed system. PBKDF2 (not Argon2id) protects the keys at rest. Passphrase entry is visible on screen. Libraries: Go
 standard library (`crypto/mlkem`, `crypto/hkdf`) and Cloudflare CIRCL (ML-DSA).

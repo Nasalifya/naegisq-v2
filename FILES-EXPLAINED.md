@@ -12,3 +12,9 @@
 - store.go: the SQLite database. Tables: meta (author record), users, transactions. The author record is signed with your ML-DSA key, so changing your name in the database makes `verify` fail. Replay protection is a UNIQUE database rule, so it survives restarts.
 - commands.go: the command-line commands init, user-add, pay, list, verify.
 - store_test.go / keystore_test.go: tests for tampering, wrong passphrase, replay after restart, and altering the author name.
+
+## Stage 3
+- merkle.go: the Merkle tree. Every record is hashed; pairs of hashes are hashed together up to one root. Change any record and the root changes. An inclusion proof lets you show one record is in the tree with only ~log2(n) hashes; a consistency proof shows an older tree is a prefix of a newer one.
+- log.go (in store): adds each transaction to the tree as it is accepted; signs checkpoints (size + root) with your author key; builds receipts; and verify re-checks everything.
+- Why the size is signed with the root: a root hash alone does not fix how many records the tree has, so the signature covers both.
+- scripts/smoke.sh: runs the whole program end to end, including a tampered receipt that must be rejected.
