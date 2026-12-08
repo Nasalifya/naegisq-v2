@@ -58,3 +58,16 @@ project defends against, what it does not, and which test proves each claim.
 ## Planned
 Argon2id for key files; rate and size limits if the dashboard is ever exposed; external consistency witnesses
 (publish checkpoints automatically to a public place); wiring the hybrid encryption into stored records.
+
+
+## Stage 5 additions: ledger attacks
+
+| Attack | Defence | Test |
+|---|---|---|
+| Forged deposit (a customer mints money) | Only `bank` may deposit | store ledger tests: treasury-only deposits |
+| Overdraft | Balance replayed inside the DB transaction; refused, not logged | overspend refused and not logged |
+| Racing payments spending the same balance | Immediate transactions on a single connection | two-connection race: exactly one winner |
+| Malformed or ambiguous payment | JSON-looking invalid payloads refused | malformed JSON refused |
+| Ledger violation inserted with raw SQL | `verify` replays the ledger and reports it | VerifyAll flags a ledger violation |
+
+Not built: real money, fees, reversals, or a signing UI in the browser.

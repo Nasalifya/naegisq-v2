@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/nasalifya/naegisq/internal/identity"
+	"github.com/nasalifya/naegisq/internal/ledger"
 	"github.com/nasalifya/naegisq/internal/merkle"
 	"github.com/nasalifya/naegisq/internal/tx"
 )
@@ -40,11 +41,33 @@ func (s *Store) Accept(sg *tx.Signed, now time.Time) error {
 	if err != nil {
 		return err
 	}
-	dbtx, err := s.db.Begin()
+	pay, structured, err := ledger.Parse(sg.Tx.Payload)
+	if err != nil {
+		return err // looks like a payment but is malformed: never treated as a note
+	}
+	if structured {
+		if _, err := s.User(sg.Tx.Recipient); err != nil {
+			return fmt.Errorf("recipient: %w", err)
+		}
+	}
+	dbtx, err := s.db.Begin() // immediate: other writers wait, so balances cannot change under us
 	if err != nil {
 		return err
 	}
 	defer dbtx.Rollback()
+	if structured {
+		existing, err := queryTxsFrom(dbtx, listQuery)
+		if err != nil {
+			return err
+		}
+		balances, problems := ledger.Replay(existing)
+		if len(problems) > 0 {
+			return fmt.Errorf("the ledger is already inconsistent (%v); run naegisq verify", problems[0])
+		}
+		if err := balances.Apply(sg.Tx.Sender, sg.Tx.Recipient, pay); err != nil {
+			return err
+		}
+	}
 	_, err = dbtx.Exec(`INSERT INTO transactions(id,sender,recipient,ts,nonce,suite,payload,signature,accepted_at)
 		VALUES(?,?,?,?,?,?,?,?,?)`,
 		sg.Tx.ID, sg.Tx.Sender, sg.Tx.Recipient, sg.Tx.Timestamp, sg.Tx.Nonce, sg.Tx.Suite, sg.Tx.Payload, sg.Signature, now.Unix())
@@ -98,8 +121,19 @@ func (s *Store) backfillLog() error {
 	return dbtx.Commit()
 }
 
+type querier interface {
+	Query(query string, args ...any) (*sql.Rows, error)
+}
+
+const listQuery = `SELECT t.id,t.sender,t.recipient,t.ts,t.nonce,t.suite,t.payload,t.signature
+		FROM log_leaves l JOIN transactions t ON t.id = l.tx_id ORDER BY l.idx`
+
 func (s *Store) queryTxs(query string, args ...any) ([]tx.Signed, error) {
-	rows, err := s.db.Query(query, args...)
+	return queryTxsFrom(s.db, query, args...)
+}
+
+func queryTxsFrom(q querier, query string, args ...any) ([]tx.Signed, error) {
+	rows, err := q.Query(query, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -119,8 +153,18 @@ func (s *Store) queryTxs(query string, args ...any) ([]tx.Signed, error) {
 
 // List returns stored transactions in log order.
 func (s *Store) List() ([]tx.Signed, error) {
-	return s.queryTxs(`SELECT t.id,t.sender,t.recipient,t.ts,t.nonce,t.suite,t.payload,t.signature
-		FROM log_leaves l JOIN transactions t ON t.id = l.tx_id ORDER BY l.idx`)
+	return s.queryTxs(listQuery)
+}
+
+// Balances replays the log and returns every account's balance in ngwee,
+// plus any ledger problems found while doing so.
+func (s *Store) Balances() (ledger.Balances, []error, error) {
+	all, err := s.List()
+	if err != nil {
+		return nil, nil, err
+	}
+	b, problems := ledger.Replay(all)
+	return b, problems, nil
 }
 
 type leafRow struct {
@@ -352,6 +396,16 @@ func (s *Store) VerifyAll() (Report, error) {
 			r.Problems = append(r.Problems, fmt.Sprintf("transaction %s (log entry %d): %s", sg.Tx.ID, lr.idx, strings.Join(issues, "; ")))
 		}
 		r.Checked++
+	}
+
+	ordered, err := s.List()
+	if err != nil {
+		return r, err
+	}
+	if _, problems := ledger.Replay(ordered); len(problems) > 0 {
+		for _, p := range problems {
+			r.Problems = append(r.Problems, "ledger: "+p.Error())
+		}
 	}
 
 	cps, err := s.Checkpoints()

@@ -75,6 +75,18 @@ A receipt carries a ~log2(n)-hash proof: 20 hashes (640 bytes) for a million tra
 silently edit (a GitHub release, a post). Records added after the last published checkpoint can still be
 removed without trace until the next one. Run `checkpoint` after each batch of transactions.
 
+## Stage 5: banking-style app and ledger rules
+```
+./naegisq init && ./naegisq seed-demo --dir demo-data && ./naegisq checkpoint --dir demo-data
+./naegisq serve --dir demo-data
+```
+Payments now carry an amount in ngwee (ZMW). The log enforces the rules itself: only the `bank` treasury
+can issue deposits, nobody can pay the treasury or themselves, and overspending is refused and never logged.
+`pay --amount 250 --ref "Groceries"`, `deposit`, and `balances` are new. The web app has Home, Activity,
+Security and a per-transaction **Security proof** (signature, log position, covering checkpoint). It is still
+read-only: Send shows the command to run. The design is original (malachite and copper, a nod to the
+Copperbelt) and is not affiliated with any bank.
+
 ## Stage 4: local dashboard
 ```
 ./naegisq serve        # http://127.0.0.1:8080
