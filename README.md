@@ -47,7 +47,7 @@ go build -o naegisq ./cmd/naegisq
 ```
 Set `NAEGISQ_PASSPHRASE` to skip the prompt (typed passphrases are visible on screen: a known limit).
 
-**Author fingerprint:** `FILL-IN-AFTER-YOU-RUN-INIT`. Anyone holding a copy of the database can run
+**Author fingerprint:** `fed5d1cfc43db4487dd28fab`. Anyone holding a copy of the database can run
 `naegisq verify` and compare the fingerprint it prints with this one. Editing the name in the database
 breaks the signature; re-signing it with a different key changes the fingerprint.
 
